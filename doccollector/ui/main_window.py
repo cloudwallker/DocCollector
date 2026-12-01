@@ -35,7 +35,7 @@ from .results_model import (
 )
 from .location_worker import LocationWorker
 
-ALL_EXTENSIONS = [".txt", ".md", ".json", ".csv", ".pdf", ".docx"]
+ALL_EXTENSIONS = [".txt", ".md", ".json", ".csv", ".tsv", ".jsonl", ".pdf", ".docx"]
 MODE_LABELS = [("正文", "content"), ("文件名", "filename"), ("正文或文件名", "both")]
 SIZE_UNITS = [("KB", 1024), ("MB", 1024 ** 2), ("GB", 1024 ** 3)]
 
@@ -1604,7 +1604,7 @@ class MainWindow(QMainWindow):
         QMessageBox.about(
             self, "关于 DocCollector",
             "DocCollector 1.1\n\n本地文档正文检索与安全归集工具。\n"
-            "支持格式：TXT、MD、JSON、CSV、带文本层的 PDF、DOCX。\n"
+            "支持格式：TXT、MD、JSON、CSV、TSV、JSONL、带文本层的 PDF、DOCX。\n"
             "默认大小写不敏感的字面子串搜索；全部数据本地处理，不上传。",
         )
 

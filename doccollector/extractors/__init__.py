@@ -12,6 +12,8 @@ EXTRACTORS = {
     ".md": MarkdownExtractor,
     ".json": JsonExtractor,
     ".csv": TxtExtractor,
+    ".tsv": TxtExtractor,
+    ".jsonl": TxtExtractor,
     ".pdf": PdfExtractor,
     ".docx": DocxExtractor,
 }
