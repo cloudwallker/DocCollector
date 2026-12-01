@@ -14,8 +14,8 @@ The search area has visible labels, keyboard order and accessible control names.
 
 ## 功能 / Features
 
-- 支持 `.txt`、`.md`、`.json`、`.csv`、`.pdf`、`.docx`；PDF 仅提取文字层，不提供 OCR。
-  Supports TXT, Markdown, JSON, CSV, text-based PDF, and DOCX. OCR is not included.
+- 支持 `.txt`、`.md`、`.json`、`.csv`、`.tsv`、`.jsonl`、`.pdf`、`.docx`；PDF 仅提取文字层，不提供 OCR。
+  Supports TXT, Markdown, JSON, CSV, TSV, JSON Lines, text-based PDF, and DOCX. OCR is not included.
 - 按字面内容搜索，支持正文、文件名或两者，并提供筛选、命中预览和结果统计。
   Literal search across content, filenames, or both, with filters, hit previews, and result statistics.
 - 选中文件后预览复制或移动计划，再处理命名冲突。

@@ -6,7 +6,7 @@ from time import monotonic
 
 from ..index.database import normalize_path
 
-SUPPORTED_EXTENSIONS = {".txt", ".md", ".json", ".csv", ".pdf", ".docx"}
+SUPPORTED_EXTENSIONS = {".txt", ".md", ".json", ".csv", ".tsv", ".jsonl", ".pdf", ".docx"}
 
 
 @dataclass
