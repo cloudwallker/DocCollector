@@ -19,7 +19,8 @@ dist/
 /docs/*
 !/docs/screenshots/
 test/
-tests/
+/tests/*
+!/tests/test_utf32.py
 /scripts/
 superpowers/
 *.db

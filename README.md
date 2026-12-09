@@ -72,3 +72,11 @@ The output is `dist\DocCollector\`. Copy the whole directory and run `DocCollect
 ## 许可 / License
 
 [MIT](LICENSE) · Copyright (c) 2026 cloudwallker
+
+索引与行级预览支持带 BOM 的大小端 UTF-32 文本，截断文件会显示解码错误。
+
+The local index and line previews now read UTF-32 text in either byte order. Truncated input produces a decoding error.
+
+```sh
+python main.py
+```

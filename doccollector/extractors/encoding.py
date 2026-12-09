@@ -27,6 +27,14 @@ def decode_bytes(raw: bytes) -> tuple[str, str | None, str | None]:
         except UnicodeDecodeError as exc:
             return raw.decode("utf-8", "replace"), "utf-8-sig(replace)", f"UTF-8 BOM 解码失败: {exc}"
 
+    # A little-endian UTF-32 BOM starts with the UTF-16 LE marker.
+    if raw.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+        enc = "utf-32-le" if raw.startswith(codecs.BOM_UTF32_LE) else "utf-32-be"
+        try:
+            return raw.decode("utf-32"), enc, None
+        except UnicodeDecodeError as exc:
+            return raw.decode("utf-32", "replace"), f"{enc}(replace)", f"UTF-32 解码失败: {exc}"
+
     if raw.startswith(codecs.BOM_UTF16_BE) or raw.startswith(codecs.BOM_UTF16_LE):
         enc = "utf-16-be" if raw.startswith(codecs.BOM_UTF16_BE) else "utf-16-le"
         try:
