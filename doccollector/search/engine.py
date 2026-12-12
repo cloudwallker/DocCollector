@@ -48,12 +48,17 @@ def format_location(hit: HitLocation) -> str:
     kind = hit.location_type
     value = hit.location_value
     if kind == "line":
-        return f"行{value}"
+        return f"行{value} 列{hit.column}" if hit.column is not None else f"行{value}"
     if kind == "page":
         return f"页{value}"
     if kind == "paragraph":
         return f"段落{value}"
     return str(value)
+
+
+def preview_context(text: str) -> str:
+    """Keep word boundaries beside the hit and show each snippet on one line."""
+    return re.sub(r"\r\n|[\r\n\u2028\u2029]", " ", text)
 
 
 class SearchEngine:
@@ -135,9 +140,9 @@ class SearchEngine:
                 index, end = match.span()
                 hits.append(HitLocation(
                     unit.location_type, unit.location_value,
-                    unit.text[max(0, index - 60):index].strip().replace("\n", " "),
+                    preview_context(unit.text[max(0, index - 60):index]),
                     unit.text[index:end],
-                    unit.text[end:end + 60].strip().replace("\n", " "),
+                    preview_context(unit.text[end:end + 60]),
                     column=index + 1 if unit.location_type == "line" else None,
                 ))
         return hits

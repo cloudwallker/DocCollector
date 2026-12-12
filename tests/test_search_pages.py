@@ -1,8 +1,8 @@
 import unittest
 
-from doccollector.extractors.base import ContentUnit
+from doccollector.extractors.base import ContentUnit, HitLocation
 from doccollector.index.database import IndexDatabase
-from doccollector.search.engine import SearchEngine
+from doccollector.search.engine import SearchEngine, format_location
 
 
 class SearchPageTests(unittest.TestCase):
@@ -36,3 +36,22 @@ class SearchPageTests(unittest.TestCase):
             hit, = self.search.locate(result.path, query, result.content_version)
             self.assertEqual((hit.matched_text, hit.column), ("Test_100%", 3))
             self.assertEqual(self.search.locate(result.path, "   "), [])
+
+    def test_preview_disambiguates_identical_words_and_preserves_spacing(self):
+        text = "🌱 one test two TEST 三"
+        self.db.upsert_document("words.txt", "words.txt", ".txt", 50, 100.0,
+                                content=text, units=[ContentUnit(text, "line", 7)])
+        hits = self.search.locate("words.txt", "test")
+        self.assertEqual([format_location(h) for h in hits], ["行7 列7", "行7 列16"])
+        for hit in hits:
+            self.assertEqual(hit.context_before + hit.matched_text + hit.context_after, text)
+        self.assertEqual(format_location(HitLocation("line", 7)), "行7")
+        self.assertEqual(format_location(HitLocation("page", 9)), "页9")
+
+    def test_page_preview_flattens_line_breaks_without_joining_words(self):
+        text = "before\r\nmatch\u2028after"
+        self.db.upsert_document("words.pdf", "words.pdf", ".pdf", 50, 100.0,
+                                content=text, units=[ContentUnit(text, "page", 3)])
+        hit, = self.search.locate("words.pdf", "match")
+        self.assertEqual(format_location(hit), "页3")
+        self.assertEqual((hit.context_before, hit.context_after), ("before ", " after"))

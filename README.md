@@ -86,3 +86,7 @@ python main.py
 If names, sizes or timestamps tie, results use path order so copies in different folders remain easy to distinguish. The search API accepts `offset` without `limit` to fetch all remaining hits. Counts and bytes still cover every match. Pasted queries ignore surrounding whitespace in both the index and preview.
 
 同名、同大小或同时间的结果按路径稳定排序，方便区分不同文件夹里的副本。搜索接口可单独传入 `offset` 获取其余结果，数量与字节数仍按全部匹配项统计。粘贴关键词时，索引和片段预览都会忽略首尾空白。
+
+Text hits in the results table and preview include the line and the one-based column. Each Unicode code point counts once, including a tab. Surrounding spaces are preserved so adjacent words stay distinct. Page and paragraph labels keep their original numbering.
+
+结果列表和预览中的文本命中会同时显示行号和从 1 开始的列号，方便区分同一行里的多次命中。列号按 Unicode 码点计数，制表符算一列。预览保留关键词两侧空格，避免相邻词连在一起，页码和段落编号保持原样。
