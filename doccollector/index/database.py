@@ -348,6 +348,12 @@ class IndexDatabase:
         where: list[str] = []
         params: list = []
 
+        for field, value in (("offset", offset), ("limit", limit)):
+            if field == "limit" and value is None:
+                continue
+            if type(value) is not int or not 0 <= value < 2**63:
+                raise ValueError(f"{field} must be a nonnegative SQLite integer")
+
         q = query.strip() if query else ""
         if q:
             # Trigram MATCH produces candidates for long literal phrases. The
@@ -433,12 +439,16 @@ class IndexDatabase:
         page_sql = (
             f"SELECT d.id, d.path, d.name, d.extension, d.size, d.modified, "
             f"d.content_status, d.extract_error, d.encoding, d.indexed_at, d.content_version "
-            f"{base_from} {where_sql} ORDER BY {sort_col} {direction}"
+            f"{base_from} {where_sql} ORDER BY {sort_col} {direction}, "
+            "d.path COLLATE NOCASE ASC, d.id ASC"
         )
         page_params = list(params)
         if limit is not None:
             page_sql += " LIMIT ? OFFSET ?"
             page_params.extend([limit, offset])
+        elif offset:
+            page_sql += " LIMIT -1 OFFSET ?"
+            page_params.append(offset)
         rows = [dict(r) for r in conn.execute(page_sql, page_params).fetchall()]
 
         return {

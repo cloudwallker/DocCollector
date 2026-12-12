@@ -119,6 +119,8 @@ class SearchEngine:
     def locate(self, path: str, keyword: str, expected_version: str | None = None,
                cancel_event=None) -> list[HitLocation]:
         """Locate in the indexed content snapshot, without opening the source."""
+        # IndexDatabase.search trims pasted queries before matching.
+        keyword = keyword.strip() if keyword else ""
         if not keyword:
             return []
         units = self.db.get_units(path, expected_version)

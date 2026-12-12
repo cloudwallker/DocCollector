@@ -80,3 +80,9 @@ The local index and line previews now read UTF-32 text in either byte order. Tru
 ```sh
 python main.py
 ```
+
+## Search pages and previews / 搜索分页与预览
+
+If names, sizes or timestamps tie, results use path order so copies in different folders remain easy to distinguish. The search API accepts `offset` without `limit` to fetch all remaining hits. Counts and bytes still cover every match. Pasted queries ignore surrounding whitespace in both the index and preview.
+
+同名、同大小或同时间的结果按路径稳定排序，方便区分不同文件夹里的副本。搜索接口可单独传入 `offset` 获取其余结果，数量与字节数仍按全部匹配项统计。粘贴关键词时，索引和片段预览都会忽略首尾空白。

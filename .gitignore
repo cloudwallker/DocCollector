@@ -21,6 +21,7 @@ dist/
 test/
 /tests/*
 !/tests/test_utf32.py
+!/tests/test_search_pages.py
 /scripts/
 superpowers/
 *.db
