@@ -1,4 +1,6 @@
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 from doccollector.extractors.base import ContentUnit, HitLocation
 from doccollector.index.database import IndexDatabase
@@ -14,6 +16,17 @@ class SearchPageTests(unittest.TestCase):
             text = f"{folder} Test_100% 正文"
             self.db.upsert_document(f"{folder}/copy.txt", "copy.txt", ".txt", 50, 100.0,
                                     content=text, units=[ContentUnit(text, "line", 1)])
+
+    def test_table_reads_one_hit_but_preview_keeps_all_positions(self):
+        text = "test Test TEST"
+        self.db.upsert_document("dense.txt", "dense.txt", ".txt", 14, 100.0,
+                                content=text, units=[ContentUnit(text, "line", 1)])
+        locate = self.search.locate
+        self.assertEqual([hit.column for hit in locate("dense.txt", "test", limit=1)], [1])
+        self.assertEqual([hit.column for hit in locate("dense.txt", "test")], [1, 6, 11])
+        for invalid in (0, -1, True):
+            with self.assertRaises(ValueError):
+                locate("dense.txt", "test", limit=invalid)
 
     def test_paging_breaks_ties_by_path_and_preserves_totals(self):
         for sort_key in ("name", "size", "modified"):
@@ -55,3 +68,22 @@ class SearchPageTests(unittest.TestCase):
         hit, = self.search.locate("words.pdf", "match")
         self.assertEqual(format_location(hit), "页3")
         self.assertEqual((hit.context_before, hit.context_after), ("before ", " after"))
+
+
+class QueueTests(unittest.TestCase):
+    def test_table_and_preview_requests_can_finish_in_either_order(self):
+        from doccollector.ui.main_window import MainWindow
+
+        result = SimpleNamespace(path="demo", content_version="v1", modified=0)
+        for order in ((True, False), (False, True)):
+            ui = SimpleNamespace(_search_seq=1, _focus_seq=4, _location_pending={},
+                                 _location_worker=Mock(), model=Mock(), preview=Mock())
+            ui.preview._path = result.path
+            for focus in [0, 3, 4]:
+                MainWindow._queue_location(ui, result, "word", focus)
+            self.assertEqual(ui._location_worker.submit.call_count, 2)
+            for full in order:
+                hits = [1, 2, 3] if full else [1]
+                MainWindow._on_location_ready(ui, 1, "demo", "v1", "word", hits, False, "", full)
+            ui.preview.show_file.assert_called_once_with("demo", "word", [1, 2, 3])
+            self.assertFalse(ui._location_pending)

@@ -90,3 +90,7 @@ If names, sizes or timestamps tie, results use path order so copies in different
 Text hits in the results table and preview include the line and the one-based column. Each Unicode code point counts once, including a tab. Surrounding spaces are preserved so adjacent words stay distinct. Page and paragraph labels keep their original numbering.
 
 结果列表和预览中的文本命中会同时显示行号和从 1 开始的列号，方便区分同一行里的多次命中。列号按 Unicode 码点计数，制表符算一列。预览保留关键词两侧空格，避免相邻词连在一起，页码和段落编号保持原样。
+
+The results table now requests only the first occurrence in each file. Select a document to navigate every indexed occurrence in the preview, even if the table is still updating. Python callers can pass `limit=1` to `SearchEngine.locate`.
+
+结果表格只请求每份文档的第一处命中。即使表格还在更新，选中文档后仍可在预览区浏览全部命中位置。Python 调用方可向 `SearchEngine.locate` 传入 `limit=1`。

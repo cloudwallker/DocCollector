@@ -9,7 +9,7 @@ from PySide6.QtCore import QThread, Signal
 
 
 class LocationWorker(QThread):
-    result_ready = Signal(int, str, str, str, object, bool, str)
+    result_ready = Signal(int, str, str, str, object, bool, str, bool)
 
     def __init__(self, engine):
         super().__init__()
@@ -61,7 +61,8 @@ class LocationWorker(QThread):
                     continue
                 hits, error = [], ""
                 try:
-                    hits = self.engine.locate(path, keyword, version, self._active_cancel)
+                    hits = self.engine.locate(path, keyword, version, self._active_cancel,
+                                              limit=1 if _priority else None)
                 except (KeyError, ValueError) as exc:
                     error = str(exc)
                 except Exception as exc:  # keep later requests usable
@@ -70,6 +71,6 @@ class LocationWorker(QThread):
                     continue
                 stale = self.engine.is_stale(path, modified)
                 if not self._stop.is_set() and seq >= self._min_seq:
-                    self.result_ready.emit(seq, path, version, keyword, hits, stale, error)
+                    self.result_ready.emit(seq, path, version, keyword, hits, stale, error, not _priority)
         finally:
             self.engine.db.close()

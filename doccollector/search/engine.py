@@ -122,8 +122,10 @@ class SearchEngine:
         )
 
     def locate(self, path: str, keyword: str, expected_version: str | None = None,
-               cancel_event=None) -> list[HitLocation]:
+               cancel_event=None, *, limit: int | None = None) -> list[HitLocation]:
         """Locate in the indexed content snapshot, without opening the source."""
+        if limit is not None and (type(limit) is not int or limit < 1):
+            raise ValueError("Hit limit must be a positive integer")
         # IndexDatabase.search trims pasted queries before matching.
         keyword = keyword.strip() if keyword else ""
         if not keyword:
@@ -145,6 +147,8 @@ class SearchEngine:
                     preview_context(unit.text[end:end + 60]),
                     column=index + 1 if unit.location_type == "line" else None,
                 ))
+                if limit is not None and len(hits) == limit:
+                    return hits
         return hits
 
     def is_stale(self, path: str, indexed_modified: float) -> bool:

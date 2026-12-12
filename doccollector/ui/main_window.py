@@ -1196,22 +1196,22 @@ class MainWindow(QMainWindow):
 
     def _queue_location(self, result, keyword: str, focus: int):
         key = (self._search_seq, result.path, result.content_version, keyword)
-        if key in self._location_pending:
-            self._location_pending[key].append(focus)
-            if focus:
-                self._location_worker.submit(*key, result.modified, priority=0)
+        # Keep a pending preview separate from the table's one-hit lookup.
+        request = (*key, bool(focus))
+        if request in self._location_pending:
+            self._location_pending[request].append(focus)
             return
-        self._location_pending[key] = [focus]
+        self._location_pending[request] = [focus]
         self._location_worker.submit(*key, result.modified,
                                      priority=0 if focus else 1)
 
-    def _on_location_ready(self, seq, path, version, keyword, hits, stale, error):
-        key = (seq, path, version, keyword)
+    def _on_location_ready(self, seq, path, version, keyword, hits, stale, error, full):
+        key = (seq, path, version, keyword, full)
         focuses = self._location_pending.pop(key, [])
         if seq != self._search_seq:
             return
         self.model.update_location(path, version, keyword, hits, stale, error)
-        if self._focus_seq in focuses and self.preview._path == path:
+        if full and self._focus_seq in focuses and self.preview._path == path:
             self.preview.show_file(path, keyword, hits)
             if error:
                 self.preview.header.setText(error)
