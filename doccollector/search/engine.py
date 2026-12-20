@@ -17,6 +17,7 @@ class SearchFilters:
     modified_before: float | None = None
     modified_before_exclusive: float | None = None
     path_contains: str | None = None
+    path_excludes: str | None = None
 
 
 @dataclass
@@ -94,6 +95,7 @@ class SearchEngine:
             modified_before=f.modified_before,
             modified_before_exclusive=f.modified_before_exclusive,
             path_contains=f.path_contains,
+            path_excludes=f.path_excludes,
             order_by=order_by,
             desc=desc,
             limit=limit,

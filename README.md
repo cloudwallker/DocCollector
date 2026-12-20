@@ -94,3 +94,9 @@ Text hits in the results table and preview include the line and the one-based co
 The results table now requests only the first occurrence in each file. Select a document to navigate every indexed occurrence in the preview, even if the table is still updating. Python callers can pass `limit=1` to `SearchEngine.locate`.
 
 结果表格只请求每份文档的第一处命中。即使表格还在更新，选中文档后仍可在预览区浏览全部命中位置。Python 调用方可向 `SearchEngine.locate` 传入 `limit=1`。
+
+## 排除路径 / Exclude a path fragment
+
+在筛选区的“路径包含”中填入项目名，在“路径排除”中填入“备份”，即可隐藏路径中带有“备份”的文档。两项都按字面匹配，`%` 和 `_` 也作为普通字符。排除在分页和汇总前生效，清空即可恢复。
+
+Combine **路径包含** (include) with **路径排除** (exclude) to hide backup folders while searching a project. Both fields match literal text, including `%` and `_`. Exclusions affect all totals before pagination. Clear the field to restore the results.

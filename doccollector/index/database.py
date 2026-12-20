@@ -336,6 +336,7 @@ class IndexDatabase:
         limit: int | None = None,
         offset: int = 0,
         cancel_event=None,
+        path_excludes: str | None = None,
     ) -> dict:
         """Literal, case-insensitive substring search with SQL-side filtering.
 
@@ -408,6 +409,9 @@ class IndexDatabase:
         if path_contains:
             where.append("d.path LIKE ? ESCAPE '\\'")
             params.append("%" + escape_like(path_contains) + "%")
+        if path_excludes:
+            where.append("d.path NOT LIKE ? ESCAPE '\\'")
+            params.append("%" + escape_like(path_excludes) + "%")
 
         where_sql = ("WHERE " + " AND ".join(where)) if where else ""
         base_from = "FROM documents d JOIN documents_fts f ON f.rowid = d.id"

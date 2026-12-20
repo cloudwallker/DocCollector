@@ -919,6 +919,12 @@ class MainWindow(QMainWindow):
         self.path_filter.setPlaceholderText("例如 D:\\资料")
         self.path_filter.textChanged.connect(self._on_filter_changed)
         grid.addWidget(self.path_filter, 5, 1)
+        grid.addWidget(QLabel("路径排除："), 6, 0)
+        self.path_excludes = QLineEdit()
+        self.path_excludes.setAccessibleName("排除包含指定文字的路径")
+        self.path_excludes.setPlaceholderText("例如 备份")
+        self.path_excludes.textChanged.connect(self._on_filter_changed)
+        grid.addWidget(self.path_excludes, 6, 1)
         grid.setColumnStretch(1, 1)
         return panel
 
@@ -1002,6 +1008,7 @@ class MainWindow(QMainWindow):
             extensions=exts, min_size=min_size, max_size=max_size,
             modified_after=after, modified_before_exclusive=before_exclusive,
             path_contains=path_contains,
+            path_excludes=self.path_excludes.text().strip() or None,
         )
 
     def _toggle_filter_panel(self, visible: bool):

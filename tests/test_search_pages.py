@@ -28,6 +28,17 @@ class SearchPageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 locate("dense.txt", "test", limit=invalid)
 
+    def test_path_exclusion_is_literal_and_precedes_paging(self):
+        from doccollector.search.engine import SearchFilters
+
+        self.db.upsert_document("a_%/copy.txt", "copy.txt", ".txt", 100, 100.0, content="Test")
+        filters = SearchFilters(path_contains="copy", path_excludes="_%")
+        result = self.search.search("Test", filters=filters, limit=1, offset=1)
+        self.assertEqual([item.path for item in result.results], ["b/copy.txt"])
+        self.assertEqual((result.total_files, result.total_size), (3, 150))
+        self.assertEqual(self.search.search(filters=SearchFilters(path_excludes="COPY")).total_files, 0)
+        self.assertEqual(self.search.search().total_files, 4)
+
     def test_paging_breaks_ties_by_path_and_preserves_totals(self):
         for sort_key in ("name", "size", "modified"):
             with self.subTest(order=sort_key):
